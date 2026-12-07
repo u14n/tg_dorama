@@ -436,6 +436,32 @@ body.theater .unstage:active { opacity: 0.6; }
   body.theater .unstage span { display: none; }
 }
 
+/* Телефон, экран не повёрнут: кладём плеер на бок, чтобы видео заняло весь экран, —
+   остаётся повернуть телефон. Так работает и при выключенном автоповороте.
+   Плеер повёрнут по часовой стрелке: его левый край оказывается у верха экрана, где кнопки Telegram,
+   поэтому слева оставлена полоса под них и под кнопку «Свернуть». */
+@media (orientation: portrait) {
+  .mobile body.theater { --strip: max(var(--safe-top), 48px); }
+  .mobile body.theater .stage {
+    inset: auto; top: 0; left: 0;
+    width: 100vh; width: 100dvh; height: 100vw;
+    transform-origin: 0 0; transform: translateX(100vw) rotate(90deg);
+    padding: var(--safe-right) var(--safe-bottom) var(--safe-left) var(--strip);
+  }
+  .mobile body.theater .unstage {
+    left: calc(var(--strip) - 42px); top: 50%;
+    transform: translateY(-50%); width: 36px; height: 36px; padding: 0; border-radius: 50%;
+  }
+  .mobile body.theater .unstage span { display: none; }
+}
+
+/* Телефон в Telegram повёрнут набок: видео во весь экран без полей.
+   Кнопки Telegram лежат поверх видео; сворачивает плеер его кнопка «Назад». */
+@media (orientation: landscape) and (max-height: 560px) {
+  .in-telegram body.theater .stage { padding: 0 var(--safe-right) 0 var(--safe-left); }
+  .in-telegram body.theater .unstage { display: none; }
+}
+
 /* Скрытая изолированная рамка, в которой работает поиск плеера. */
 .lookup-frame {
   position: fixed; left: -10px; top: -10px;
