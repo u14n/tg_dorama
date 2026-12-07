@@ -1,0 +1,444 @@
+/* Оформление в духе онлайн-кинотеатра: всегда тёмное, крупные постеры, горизонтальные полки. */
+:root {
+  color-scheme: dark;
+  --bg: #0b0b0f;              /* тот же цвет задан в js/main.js для шапки Telegram */
+  --surface: #17171c;
+  --surface-2: #26262e;
+  --text: #ffffff;
+  --muted: #a4a4ae;
+  --brand: #e5484d;           /* полоски просмотра и акценты */
+  --line: rgba(255, 255, 255, 0.1);
+  --warn-bg: rgba(232, 150, 40, 0.18);
+  --gap: 14px;
+  --tile: 108px;              /* ширина постера на полке */
+
+  /* Отступы от «чёлки» и от плавающих кнопок Telegram в полноэкранном режиме. */
+  --safe-top: calc(var(--tg-safe-area-inset-top, 0px) + var(--tg-content-safe-area-inset-top, 0px));
+  --safe-bottom: calc(var(--tg-safe-area-inset-bottom, 0px) + var(--tg-content-safe-area-inset-bottom, 0px));
+  --safe-left: calc(var(--tg-safe-area-inset-left, 0px) + var(--tg-content-safe-area-inset-left, 0px));
+  --safe-right: calc(var(--tg-safe-area-inset-right, 0px) + var(--tg-content-safe-area-inset-right, 0px));
+}
+
+@media (min-width: 700px) {
+  :root { --gap: 24px; --tile: 148px; }
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+
+html { -webkit-text-size-adjust: 100%; background: var(--bg); }
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font: 16px/1.4 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -webkit-tap-highlight-color: transparent;
+  overscroll-behavior-y: none;
+}
+
+#app {
+  position: relative;
+  max-width: 980px;
+  margin: 0 auto;
+  padding: calc(12px + var(--safe-top)) calc(var(--gap) + var(--safe-right)) calc(28px + var(--safe-bottom)) calc(var(--gap) + var(--safe-left));
+}
+#app.has-tabbar { padding-bottom: calc(88px + var(--safe-bottom)); }
+
+button, input { font: inherit; color: inherit; }
+button { cursor: pointer; }
+:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+
+h1, h2 { margin: 0; }
+[hidden] { display: none !important; }
+
+.hint { margin: 10px 2px 0; font-size: 13px; line-height: 1.45; color: var(--muted); }
+.page-title { font-size: 24px; font-weight: 800; }
+.section-title { margin: 26px 0 12px; font-size: 18px; font-weight: 700; }
+
+/* ---------- кнопки ---------- */
+
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  min-height: 44px; padding: 0 18px;
+  border: 0; border-radius: 6px;
+  background: var(--surface-2); color: #fff;
+  font-weight: 700; white-space: nowrap;
+  transition: opacity 0.15s, transform 0.1s;
+}
+.btn.play { background: #fff; color: #000; }
+.btn.ghost { background: rgba(120, 120, 130, 0.42); }
+.btn.wide { display: flex; width: 100%; margin-top: 10px; white-space: normal; }
+.btn:active { transform: scale(0.98); opacity: 0.8; }
+.btn:disabled { opacity: 0.6; cursor: default; }
+
+.icon-btn {
+  flex: none; display: grid; place-items: center;
+  width: 40px; height: 40px;
+  border: 0; border-radius: 50%; background: none; color: #fff;
+}
+.icon-btn:active { opacity: 0.6; }
+.icon-btn.on { color: var(--brand); }
+
+.link {
+  flex: none; padding: 4px 0;
+  border: 0; background: none;
+  color: #fff; font-size: 14px; font-weight: 600; text-decoration: underline; text-underline-offset: 3px;
+}
+
+.spinner {
+  display: inline-block; width: 18px; height: 18px;
+  border: 2px solid currentColor; border-right-color: transparent; border-radius: 50%;
+  animation: spin 0.7s linear infinite;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+
+.back {
+  display: inline-flex; align-items: center; gap: 2px;
+  margin: 0 0 10px -6px; padding: 6px 10px 6px 4px;
+  border: 0; border-radius: 8px; background: none;
+  color: #fff; font-weight: 600;
+}
+.back.over {
+  position: absolute; z-index: 2; top: calc(var(--safe-top) + 10px); left: 10px;
+  justify-content: center; width: 38px; height: 38px; margin: 0; padding: 0;
+  border-radius: 50%; background: rgba(11, 11, 15, 0.65);
+}
+
+/* ---------- поля, фильтры, заметки ---------- */
+
+.search { display: flex; gap: 8px; }
+.field {
+  flex: 1; min-width: 0;
+  display: flex; align-items: center; gap: 10px;
+  height: 46px; padding: 0 12px;
+  background: var(--surface-2); border-radius: 6px;
+}
+.field:focus-within { box-shadow: 0 0 0 2px #fff; }
+.field svg { flex: none; color: var(--muted); }
+.field input {
+  flex: 1; min-width: 0; height: 100%;
+  border: 0; outline: 0; background: none;
+  font-size: 16px;   /* меньше 16px — iOS приближает страницу при вводе */
+  -webkit-appearance: none; appearance: none;
+}
+.field input::placeholder { color: var(--muted); }
+.field .spinner { flex: none; color: var(--muted); }
+
+.notice {
+  margin-top: 12px; padding: 10px 12px;
+  border-radius: 8px; background: var(--warn-bg);
+  font-size: 14px; line-height: 1.4;
+}
+
+/* Ряд кнопок-фильтров: прокручивается вбок и выходит к краям экрана. */
+.chips {
+  display: flex; gap: 8px; overflow-x: auto;
+  margin: 14px calc(-1 * var(--gap)) 0; padding: 0 var(--gap);
+  scrollbar-width: none;
+}
+.chips::-webkit-scrollbar { display: none; }
+.chip {
+  flex: none; padding: 6px 14px;
+  border: 1px solid rgba(255, 255, 255, 0.4); border-radius: 18px; background: none;
+  font-size: 13px; font-weight: 600; white-space: nowrap;
+}
+.chip[aria-pressed="true"] { border-color: #fff; background: #fff; color: #000; }
+.chip-gap { flex: none; width: 1px; margin: 5px 2px; background: var(--line); }
+
+.panel { margin-top: 16px; padding: 16px; border-radius: 10px; background: var(--surface); }
+.panel h2 { margin-bottom: 8px; font-size: 17px; }
+.panel p { margin: 0 0 12px; font-size: 14px; line-height: 1.45; color: #dcdce2; }
+.panel .hint { margin: 12px 0 0; font-size: 13px; color: var(--muted); }
+.panel .notice { margin: 10px 0 0; }
+
+.empty {
+  margin: 16px 0 0; padding: 22px 18px;
+  border-radius: 10px; background: var(--surface);
+  color: var(--muted); font-size: 14px; line-height: 1.45; text-align: center;
+}
+.feed-wait { display: flex; justify-content: center; margin: 0; padding: 26px 0; color: var(--muted); }
+
+.bar { display: block; height: 3px; margin-top: 6px; border-radius: 2px; background: rgba(255, 255, 255, 0.22); overflow: hidden; }
+.bar i { display: block; height: 100%; background: var(--brand); }
+
+/* ---------- постеры ---------- */
+
+/* Под картинкой лежит цветная плашка с названием: её видно, пока постер грузится или если его нет. */
+.poster {
+  position: relative; display: block; overflow: hidden;
+  aspect-ratio: 2 / 3; border-radius: 6px;
+  background: hsl(var(--hue, 210) 30% 24%);
+}
+.poster-text {
+  position: absolute; inset: 0;
+  display: flex; align-items: center; justify-content: center;
+  padding: 8px; overflow: hidden;
+  color: rgba(255, 255, 255, 0.85); font-size: 12px; font-weight: 600; line-height: 1.25;
+  text-align: center; overflow-wrap: anywhere;
+}
+.poster img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.poster.thumb { flex: none; width: 46px; border-radius: 4px; }
+.poster.thumb .poster-text { display: none; }
+
+/* ---------- главная: шапка и баннер ---------- */
+
+.topbar {
+  position: absolute; z-index: 3; top: var(--safe-top); left: 0; right: 0;
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 8px calc(var(--gap) - 6px) 8px var(--gap);
+}
+.brand { font-size: 22px; font-weight: 900; letter-spacing: 3px; color: var(--brand); text-shadow: 0 1px 8px rgba(0, 0, 0, 0.6); }
+
+.hero {
+  position: relative; overflow: hidden;
+  height: clamp(400px, 64vh, 580px);
+  margin: calc(-12px - var(--safe-top)) calc(-1 * var(--gap)) 0;
+  background: var(--surface);
+}
+.hero picture, .hero img { position: absolute; inset: 0; width: 100%; height: 100%; }
+.hero img { object-fit: cover; object-position: center top; }
+/* Затемнение: сверху — под шапку, снизу — переход в фон страницы. */
+.hero::after {
+  content: ""; position: absolute; inset: 0;
+  background: linear-gradient(to bottom, rgba(11, 11, 15, 0.7) 0%, rgba(11, 11, 15, 0) 22%, rgba(11, 11, 15, 0) 42%, rgba(11, 11, 15, 0.82) 78%, var(--bg) 100%);
+}
+.hero-info { position: absolute; z-index: 1; left: 0; right: 0; bottom: 10px; padding: 0 var(--gap); text-align: center; }
+.hero-title { font-size: 30px; font-weight: 800; line-height: 1.1; overflow-wrap: anywhere; text-shadow: 0 2px 14px rgba(0, 0, 0, 0.7); }
+.hero-meta { margin: 8px 0 0; font-size: 13px; color: #e2e2e8; }
+.hero-actions { display: flex; justify-content: center; gap: 10px; margin-top: 14px; }
+.hero-actions .btn { flex: 0 1 170px; }
+.hero-wait { position: absolute; inset: 0; display: grid; place-items: center; color: var(--muted); }
+
+@media (min-width: 700px) {
+  .hero { height: clamp(380px, 52vw, 520px); }
+  .hero img { object-position: center 20%; }
+  .hero::after {
+    background:
+      linear-gradient(to right, rgba(11, 11, 15, 0.85) 0%, rgba(11, 11, 15, 0.35) 45%, rgba(11, 11, 15, 0) 70%),
+      linear-gradient(to bottom, rgba(11, 11, 15, 0.6) 0%, rgba(11, 11, 15, 0) 25%, rgba(11, 11, 15, 0) 60%, var(--bg) 100%);
+  }
+  .hero-info { bottom: 34px; max-width: 60%; text-align: left; }
+  .hero-title { font-size: 44px; }
+  .hero-actions { justify-content: flex-start; }
+}
+
+.welcome { padding: 64px 2px 4px; }
+.welcome h1 { font-size: 28px; font-weight: 800; }
+.welcome p { margin: 10px 0 16px; line-height: 1.5; color: #dcdce2; }
+
+/* ---------- полки ---------- */
+
+.shelf { margin-top: 24px; }
+.shelf-head { margin: 0 0 10px; font-size: 17px; }
+.shelf-title {
+  display: inline-flex; align-items: center; gap: 2px; padding: 0;
+  border: 0; background: none; font-size: inherit; font-weight: 700;
+}
+.shelf-title svg { width: 18px; height: 18px; color: var(--muted); }
+
+.rail {
+  display: flex; gap: 8px; overflow-x: auto;
+  margin: 0 calc(-1 * var(--gap)); padding: 0 var(--gap) 2px;
+  scrollbar-width: none; scroll-snap-type: x proximity; scroll-padding-left: var(--gap);
+}
+.rail::-webkit-scrollbar { display: none; }
+.rail-note { margin: 0; padding: 18px 0; font-size: 14px; color: var(--muted); }
+
+.tile { flex: none; width: var(--tile); min-width: 0; padding: 0; border: 0; background: none; text-align: left; scroll-snap-align: start; }
+button.tile:active { opacity: 0.65; }
+.tile-title { display: block; margin-top: 6px; overflow: hidden; font-size: 12px; line-height: 1.25; color: #dcdce2; white-space: nowrap; text-overflow: ellipsis; }
+.tile-sub { display: block; font-size: 11px; color: var(--muted); }
+
+/* «Топ-10»: все плитки одной ширины; цифра стоит на нижнем крае постера и чуть заходит под него. */
+.tile.ranked { width: calc(var(--tile) * 1.7); }
+.rank-stage { display: flex; align-items: flex-end; }
+.rank { flex: none; width: calc(var(--tile) * 0.9); height: auto; overflow: visible; }
+.rank text {
+  font-family: "Segoe UI", -apple-system, BlinkMacSystemFont, Roboto, "Helvetica Neue", Arial, sans-serif;
+  font-size: 118px; font-weight: 900; font-variant-numeric: tabular-nums;
+  fill: var(--bg); stroke: #9a9aa4; stroke-width: 3px; stroke-linejoin: round; paint-order: stroke;
+}
+.tile.ranked .poster { flex: none; position: relative; z-index: 1; width: var(--tile); margin-left: calc(var(--tile) * -0.2); }
+.tile.ranked .tile-title { margin-left: calc(var(--tile) * 0.7); }
+
+.tile.skeleton .poster {
+  background: linear-gradient(90deg, #17171c 25%, #24242b 50%, #17171c 75%);
+  background-size: 200% 100%; animation: shimmer 1.3s linear infinite;
+}
+@keyframes shimmer { to { background-position: -200% 0; } }
+
+/* ---------- сетка каталога ---------- */
+
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(102px, 1fr)); align-items: start; gap: 14px 8px; margin-top: 16px; }
+@media (min-width: 700px) { .grid { grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 18px 12px; } }
+
+.card { display: block; min-width: 0; padding: 0; border: 0; background: none; text-align: left; }
+.card:active { opacity: 0.65; }
+.card-title {
+  display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden;
+  margin-top: 6px; font-size: 13px; font-weight: 600; line-height: 1.25; overflow-wrap: anywhere;
+}
+.card-meta { display: block; margin-top: 2px; overflow: hidden; font-size: 12px; color: var(--muted); white-space: nowrap; text-overflow: ellipsis; }
+
+/* ---------- нижнее меню ---------- */
+
+.tabbar {
+  position: fixed; z-index: 20; left: 0; right: 0; bottom: 0;
+  display: flex; justify-content: center;
+  padding: 6px var(--safe-right) calc(6px + var(--safe-bottom)) var(--safe-left);
+  border-top: 1px solid var(--line);
+  background: rgba(11, 11, 15, 0.94); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px);
+}
+.tabbar button {
+  flex: 0 1 160px;
+  display: flex; flex-direction: column; align-items: center; gap: 2px;
+  padding: 4px 0; border: 0; background: none;
+  color: var(--muted); font-size: 11px; font-weight: 600;
+}
+.tabbar button[aria-current="page"] { color: #fff; }
+
+/* ---------- раздел «Моё» ---------- */
+
+.page-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+
+.items { list-style: none; margin: 16px 0 0; padding: 0; background: var(--surface); border-radius: 10px; overflow: hidden; }
+.item { display: flex; align-items: center; padding-right: 4px; }
+.item + .item { border-top: 1px solid var(--line); }
+.item-main {
+  flex: 1; min-width: 0;
+  display: flex; align-items: center; gap: 12px;
+  padding: 10px 4px 10px 12px;
+  border: 0; background: none; text-align: left;
+}
+.item-main:active { opacity: 0.6; }
+.item .icon-btn { color: var(--muted); }
+.item .icon-btn.on { color: #fff; }
+.avatar {
+  flex: none; display: grid; place-items: center;
+  width: 46px; height: 46px; border-radius: 6px;
+  background: hsl(var(--hue, 210) 45% 40%); color: #fff;
+  font-size: 19px; font-weight: 700;
+}
+.item-text { flex: 1; min-width: 0; }
+.item-title, .item-sub { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.item-title { font-weight: 600; }
+.item-sub { margin-top: 1px; font-size: 13px; color: var(--muted); }
+
+/* ---------- страница сериала ---------- */
+
+.backdrop {
+  position: relative; overflow: hidden;
+  aspect-ratio: 16 / 9; max-height: 58vh;
+  margin: calc(-12px - var(--safe-top)) calc(-1 * var(--gap)) 0;
+  background: var(--surface);
+}
+.backdrop img { width: 100%; height: 100%; object-fit: cover; object-position: center 22%; }
+.backdrop::after {
+  content: ""; position: absolute; inset: 0; pointer-events: none;
+  background: linear-gradient(to bottom, rgba(11, 11, 15, 0.45) 0%, rgba(11, 11, 15, 0) 30%, rgba(11, 11, 15, 0) 55%, var(--bg) 100%);
+}
+/* Кадра нет — вместо пустого прямоугольника оставляем узкую полосу под кнопку «Назад». */
+.backdrop:not(:has(img)) { aspect-ratio: auto; height: calc(58px + var(--safe-top)); background: none; }
+.backdrop:not(:has(img))::after { display: none; }
+
+.detail-title { margin-top: 6px; font-size: 26px; font-weight: 800; line-height: 1.15; overflow-wrap: anywhere; }
+.facts { margin: 8px 0 14px; font-size: 14px; line-height: 1.4; color: #dcdce2; }
+.overview { margin: 18px 0 0; font-size: 15px; line-height: 1.5; white-space: pre-line; }
+.credits { margin: 8px 0 0; font-size: 13px; line-height: 1.4; color: var(--muted); overflow-wrap: anywhere; }
+
+.episodes { display: flex; flex-direction: column; gap: 14px; margin-top: 14px; }
+.episode { display: flex; align-items: flex-start; gap: 12px; padding: 0; border: 0; background: none; text-align: left; }
+.episode:active { opacity: 0.65; }
+.episode:disabled { opacity: 0.45; cursor: default; }
+.still { position: relative; flex: none; overflow: hidden; width: 128px; aspect-ratio: 16 / 9; border-radius: 6px; background: var(--surface-2); }
+.still img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.still-play {
+  position: absolute; top: 50%; left: 50%; display: grid; place-items: center;
+  width: 34px; height: 34px; margin: -17px 0 0 -17px;
+  border: 1px solid rgba(255, 255, 255, 0.85); border-radius: 50%; background: rgba(11, 11, 15, 0.55);
+}
+.still-play svg { width: 16px; height: 16px; }
+.still .bar { position: absolute; left: 0; right: 0; bottom: 0; margin: 0; border-radius: 0; }
+.ep-text { flex: 1; min-width: 0; }
+.ep-title { display: block; font-size: 14px; font-weight: 600; line-height: 1.3; overflow-wrap: anywhere; }
+.ep-sub { display: block; margin-top: 2px; font-size: 12px; color: var(--muted); }
+.ep-over {
+  display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden;
+  margin-top: 4px; font-size: 12px; line-height: 1.35; color: var(--muted);
+}
+.episode.current .ep-title { color: var(--brand); }
+
+/* ---------- настройки ---------- */
+
+.key-form { display: flex; gap: 8px; }
+.key-form input {
+  flex: 1; min-width: 0; height: 44px; padding: 0 12px;
+  border: 1px solid var(--line); border-radius: 6px; background: var(--bg);
+  font-size: 16px;
+}
+.key-form input:focus { outline: 2px solid #fff; outline-offset: -1px; }
+.saved { overflow-wrap: anywhere; }
+.legal { margin: 14px 2px 0; font-size: 12px; line-height: 1.4; color: var(--muted); }
+
+/* ---------- экран просмотра ---------- */
+
+.stage { margin: 0 calc(-1 * var(--gap)); background: #000; }
+.frame { position: relative; aspect-ratio: 16 / 9; max-height: 72vh; margin: 0 auto; background: #000; }
+.frame iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+.unstage { display: none; }
+
+.about { padding: 14px 0 0; }
+.about .link { margin-top: 14px; }
+.title-row { display: flex; align-items: flex-start; gap: 6px; }
+.title-row h1 { flex: 1; min-width: 0; font-size: 22px; font-weight: 800; line-height: 1.2; overflow-wrap: anywhere; padding-top: 6px; }
+.title-row .icon-btn { color: var(--muted); }
+.title-input {
+  flex: 1; min-width: 0; height: 40px; padding: 0 10px;
+  border: 0; border-radius: 6px; outline: 2px solid #fff;
+  background: var(--surface-2); font-size: 18px; font-weight: 700;
+}
+.meta { margin: 2px 0 0; font-size: 14px; color: var(--muted); }
+.actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+.actions .btn { flex: 1 1 150px; }
+
+/* ---------- плеер на весь экран ---------- */
+
+/* Над плеером оставляем полосу для кнопки «Свернуть»: у плеера Kodik свои кнопки по всей ширине,
+   накладываться на них нельзя. В полноэкранном режиме Telegram эта же полоса занята его кнопками. */
+body.theater { overflow: hidden; --bar: max(var(--safe-top), 42px); }
+body.theater .stage {
+  position: fixed; inset: 0; z-index: 50;
+  display: flex; margin: 0;
+  padding: var(--bar) var(--safe-right) var(--safe-bottom) var(--safe-left);
+}
+body.theater .frame { flex: 1; aspect-ratio: auto; max-height: none; }
+body.theater .unstage {
+  position: absolute; left: 50%; top: calc(var(--bar) - 36px); z-index: 1;
+  transform: translateX(-50%);
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  height: 30px; padding: 0 12px 0 8px;
+  border: 0; border-radius: 15px;
+  background: rgba(255, 255, 255, 0.16); color: #fff;
+  font-size: 13px; font-weight: 600;
+}
+body.theater .unstage svg { width: 16px; height: 16px; }
+body.theater .unstage:active { opacity: 0.6; }
+
+/* Телефон набок: высота на вес золота, зато по бокам от видео есть свободное место — кнопка уходит влево. */
+@media (orientation: landscape) and (max-height: 560px) {
+  body.theater { --rail: max(var(--safe-left), 48px); }
+  body.theater .stage { padding: var(--safe-top) var(--safe-right) var(--safe-bottom) var(--rail); }
+  body.theater .unstage {
+    left: calc(var(--rail) - 42px); top: calc(var(--safe-top) + 8px);
+    transform: none; width: 36px; height: 36px; padding: 0; border-radius: 50%;
+  }
+  body.theater .unstage span { display: none; }
+}
+
+/* Скрытая изолированная рамка, в которой работает поиск плеера. */
+.lookup-frame {
+  position: fixed; left: -10px; top: -10px;
+  width: 1px; height: 1px; border: 0;
+  opacity: 0; pointer-events: none;
+}
