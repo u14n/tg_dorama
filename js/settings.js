@@ -10,17 +10,19 @@ let busy = false;
 let notice = '';
 
 function render() {
-  const saved = tmdb.hasKey();
+  const own = tmdb.hasOwnKey();
+  const builtIn = tmdb.hasKey() && !own;
   root.innerHTML = `
     <main class="settings">
       ${backButton(tg.hasBackButton)}
       <h1 class="page-title">Настройки</h1>
       <section class="panel">
         <h2>Каталог TMDB</h2>
-        <p>Каталог дорам — названия, постеры, описания — берётся из базы TMDB по вашему личному ключу.</p>
-        ${saved ? `
-          <p class="saved">Ключ сохранён: <b>${esc(tmdb.keyHint())}</b></p>
-          <button type="button" class="btn ghost" data-act="forget">Удалить ключ</button>
+        <p>Каталог дорам — названия, постеры, описания — берётся из базы TMDB по ключу.</p>
+        ${builtIn ? '<p class="saved">Ключ встроен в приложение — вводить ничего не нужно. Ниже можно указать свой, если встроенный перестанет работать.</p>' : ''}
+        ${own ? `
+          <p class="saved">Используется ваш ключ: <b>${esc(tmdb.keyHint())}</b></p>
+          <button type="button" class="btn ghost" data-act="forget">Удалить свой ключ</button>
         ` : `
           <form id="key-form" class="key-form" novalidate>
             <input id="key" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="600"
@@ -29,7 +31,7 @@ function render() {
           </form>
         `}
         <div id="s-notice" class="notice" role="status" ${notice ? '' : 'hidden'}>${esc(notice)}</div>
-        <p class="hint">Ключ хранится только у вас: в этом браузере и в облачном хранилище вашего Telegram, чтобы не вводить его на каждом устройстве. В коде сайта его нет.</p>
+        <p class="hint">Свой ключ хранится только у вас: в этом браузере и в облачном хранилище вашего Telegram.</p>
         <p class="hint">Где взять: на themoviedb.org войдите в аккаунт, откройте «Настройки» → «API». Подходит и короткий «API Key», и длинный «API Read Access Token».</p>
       </section>
       <p class="legal">Каталог и постеры предоставлены TMDB. This product uses the TMDB API but is not endorsed or certified by TMDB.</p>
@@ -74,7 +76,7 @@ export const screen = {
   },
   actions: {
     async forget() {
-      if (!await tg.confirmDialog('Удалить ключ TMDB? Каталог исчезнет, список «Мои фильмы» останется.')) return;
+      if (!await tg.confirmDialog('Удалить свой ключ TMDB? Каталог продолжит работать на встроенном ключе.')) return;
       tmdb.clearKey();
       notice = '';
       if (router.currentScreen() === 'settings') render();

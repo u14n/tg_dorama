@@ -1,8 +1,11 @@
 // Каталог: TMDB (The Movie Database) — названия, постеры, описания.
-// Работает по вашему ключу TMDB прямо из браузера. Ключ вводится в настройках приложения
-// и хранится только у вас: в браузере и в облачном хранилище вашего Telegram. В коде сайта его нет.
+// Работает по ключу TMDB прямо из браузера. Ключ встроен в приложение (js/config.js);
+// в настройках его можно заменить своим — свой хранится в браузере и в облачном хранилище Telegram.
 
 import { cloud } from './tg.js';
+import { TMDB_KEY } from './config.js';
+
+const BUILT_IN_KEY = String(TMDB_KEY || '').trim();
 
 const API = 'https://api.themoviedb.org/3';
 const IMAGES = 'https://image.tmdb.org/t/p/';
@@ -46,7 +49,8 @@ export function isReadable(title) {
   return Boolean(title) && /[\p{L}\p{N}]/u.test(title) && !ASIAN_SCRIPT.test(title);
 }
 
-let key = '';
+let ownKey = '';              // ключ, введённый в настройках; пусто — работает встроенный
+let key = BUILT_IN_KEY;       // ключ, с которым уходят запросы
 const cache = new Map();      // адрес запроса -> { at, data }
 const briefs = new Map();     // 'tv-123' -> краткая карточка: чтобы страница сериала открывалась мгновенно
 const keyListeners = new Set();
@@ -74,40 +78,50 @@ export function hasKey() {
   return Boolean(key);
 }
 
-/** Последние символы ключа — чтобы в настройках было видно, какой ключ сохранён. */
+/** В настройках введён свой ключ (а не работает встроенный). */
+export function hasOwnKey() {
+  return Boolean(ownKey);
+}
+
+/** Последние символы своего ключа — чтобы в настройках было видно, какой сохранён. */
 export function keyHint() {
-  return key ? '••••' + key.slice(-4) : '';
+  return ownKey ? '••••' + ownKey.slice(-4) : '';
 }
 
 export function onKeyChange(fn) {
   keyListeners.add(fn);
 }
 
+/** Запоминает свой ключ (пустая строка — вернуться к встроенному). */
 function applyKey(value) {
-  if (value === key) return false;
-  key = value;
-  cache.clear();
+  if (value === ownKey) return;
+  ownKey = value;
   try {
-    if (key) localStorage.setItem(LOCAL_KEY, key);
+    if (ownKey) localStorage.setItem(LOCAL_KEY, ownKey);
     else localStorage.removeItem(LOCAL_KEY);
   } catch (e) { /* хранилище недоступно — ключ проживёт до закрытия страницы */ }
+  const next = ownKey || BUILT_IN_KEY;
+  if (next === key) return;
+  key = next;
+  cache.clear();
   for (const fn of keyListeners) fn();
-  return true;
 }
 
 export function loadKey() {
-  try { key = (localStorage.getItem(LOCAL_KEY) || '').trim(); } catch (e) { key = ''; }
+  try { ownKey = (localStorage.getItem(LOCAL_KEY) || '').trim(); } catch (e) { ownKey = ''; }
+  if (ownKey === BUILT_IN_KEY) ownKey = '';   // тот же ключ теперь встроен — отдельно хранить незачем
+  key = ownKey || BUILT_IN_KEY;
   return hasKey();
 }
 
-/** Сверяет ключ с облаком Telegram: ключ, введённый на одном устройстве, появляется на остальных. */
+/** Сверяет свой ключ с облаком Telegram: введённый на одном устройстве появляется на остальных. */
 export async function syncKey() {
   if (!cloud.available) return;
   try {
     const remote = String((await cloud.getMany([CLOUD_KEY]))[CLOUD_KEY] || '').trim();
-    if (remote === CLEARED) applyKey('');
+    if (remote === CLEARED || remote === BUILT_IN_KEY) applyKey('');
     else if (remote) applyKey(remote);
-    else if (key) await cloud.set(CLOUD_KEY, key);
+    else if (ownKey) await cloud.set(CLOUD_KEY, ownKey);
   } catch (e) { /* облако недоступно — остаётся ключ с этого устройства */ }
 }
 
