@@ -177,10 +177,44 @@ function onPlayerMessage(ev) {
 
 // ---------------------------------------------------------------- плеер на весь экран
 
+// Развёрнутый плеер следит за тем, как держат телефон, и поворачивается сам — даже при выключенном
+// автоповороте экрана: 'up' — телефон прямо, 'left' / 'right' — повёрнут верхом влево / вправо.
+// Положение пишется в <html data-tilt>, поворот делает styles.css.
+const TILT_ON = 6.5;    // м/с²: ось, вдоль которой сила тяжести больше этого, считается «вниз»
+const TILT_OFF = 5;     // вторая ось при этом должна быть меньше этого — чтобы не дёргалось на полпути
+// На iPhone датчик считает оси наоборот и спрашивает разрешение — там плеер просто сразу ложится на бок.
+const IOS = /iP(hone|ad|od)/.test(navigator.userAgent);
+
+function setTilt(tilt) {
+  if (document.documentElement.dataset.tilt !== tilt) document.documentElement.dataset.tilt = tilt;
+}
+
+function onMotion(e) {
+  const g = e.accelerationIncludingGravity;
+  if (!g || g.x == null || g.y == null) return;
+  if (Math.abs(g.x) > TILT_ON && Math.abs(g.y) < TILT_OFF) setTilt(g.x > 0 ? 'left' : 'right');
+  else if (g.y > TILT_ON && Math.abs(g.x) < TILT_OFF) setTilt('up');
+}
+
+function trackTilt(on) {
+  window.removeEventListener('devicemotion', onMotion);
+  if (!on) {
+    delete document.documentElement.dataset.tilt;
+    return;
+  }
+  setTilt('left');   // пока датчик молчит (или его нет) — на бок, как в обычном видеоплеере
+  if (IOS || !('DeviceMotionEvent' in window)) return;
+  window.addEventListener('devicemotion', onMotion);
+  // Некоторые браузеры отдают показания датчика только после такого запроса; на Android он проходит без вопросов.
+  const ask = window.DeviceMotionEvent.requestPermission;
+  if (typeof ask === 'function') ask.call(window.DeviceMotionEvent).catch(() => {});
+}
+
 function setTheater(on) {
   if (theater === on) return;
   theater = on;
   document.body.classList.toggle('theater', on);
+  trackTilt(on);
   if (on) {
     tg.haptic('light');
     if (tg.canFullscreen) {

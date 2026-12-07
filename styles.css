@@ -436,23 +436,34 @@ body.theater .unstage:active { opacity: 0.6; }
   body.theater .unstage span { display: none; }
 }
 
-/* Телефон, экран не повёрнут: кладём плеер на бок, чтобы видео заняло весь экран, —
-   остаётся повернуть телефон. Так работает и при выключенном автоповороте.
-   Плеер повёрнут по часовой стрелке: его левый край оказывается у верха экрана, где кнопки Telegram,
-   поэтому слева оставлена полоса под них и под кнопку «Свернуть». */
+/* Телефон, экран системой не повёрнут (например, автоповорот выключен). Плеер поворачиваем сами,
+   по датчику: js/watch.js пишет в <html data-tilt>, как держат телефон.
+     up    — прямо: обычный вид, видео во всю ширину;
+     left  — верхом влево: плеер повёрнут по часовой стрелке;
+     right — верхом вправо: против часовой.
+   Повёрнутый плеер занимает весь экран. Один его край оказывается у верха экрана, где кнопки Telegram, —
+   там оставлена полоса под них и под кнопку «Свернуть». */
 @media (orientation: portrait) {
-  .mobile body.theater { --strip: max(var(--safe-top), 48px); }
-  .mobile body.theater .stage {
+  .mobile[data-tilt="left"] body.theater, .mobile[data-tilt="right"] body.theater { --strip: max(var(--safe-top), 48px); }
+  .mobile[data-tilt="left"] body.theater .stage, .mobile[data-tilt="right"] body.theater .stage {
     inset: auto; top: 0; left: 0;
     width: 100vh; width: 100dvh; height: 100vw;
-    transform-origin: 0 0; transform: translateX(100vw) rotate(90deg);
+    transform-origin: 0 0;
+  }
+  .mobile[data-tilt="left"] body.theater .stage {
+    transform: translateX(100vw) rotate(90deg);
     padding: var(--safe-right) var(--safe-bottom) var(--safe-left) var(--strip);
   }
-  .mobile body.theater .unstage {
-    left: calc(var(--strip) - 42px); top: 50%;
-    transform: translateY(-50%); width: 36px; height: 36px; padding: 0; border-radius: 50%;
+  .mobile[data-tilt="right"] body.theater .stage {
+    transform: translateY(100vh) rotate(-90deg); transform: translateY(100dvh) rotate(-90deg);
+    padding: var(--safe-left) var(--strip) var(--safe-right) var(--safe-bottom);
   }
-  .mobile body.theater .unstage span { display: none; }
+  .mobile[data-tilt="left"] body.theater .unstage, .mobile[data-tilt="right"] body.theater .unstage {
+    top: 50%; transform: translateY(-50%); width: 36px; height: 36px; padding: 0; border-radius: 50%;
+  }
+  .mobile[data-tilt="left"] body.theater .unstage { left: calc(var(--strip) - 42px); }
+  .mobile[data-tilt="right"] body.theater .unstage { left: auto; right: calc(var(--strip) - 42px); }
+  .mobile[data-tilt="left"] body.theater .unstage span, .mobile[data-tilt="right"] body.theater .unstage span { display: none; }
 }
 
 /* Телефон в Telegram повёрнут набок: видео во весь экран без полей.
