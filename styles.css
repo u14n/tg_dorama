@@ -466,10 +466,11 @@ body.theater .unstage:active { opacity: 0.6; }
   .mobile[data-tilt="left"] body.theater .unstage span, .mobile[data-tilt="right"] body.theater .unstage span { display: none; }
 }
 
-/* Телефон в Telegram повёрнут набок: видео во весь экран без полей.
-   Кнопки Telegram лежат поверх видео; сворачивает плеер его кнопка «Назад». */
+/* Телефон в Telegram повёрнут набок: видео по центру экрана, сразу под строкой состояния.
+   Боковых отступов нет: Telegram сообщает их только со стороны выреза камеры, и видео уезжало вбок.
+   Кнопки Telegram лежат поверх краёв; сворачивает плеер его кнопка «Назад». */
 @media (orientation: landscape) and (max-height: 560px) {
-  .in-telegram body.theater .stage { padding: 0 var(--safe-right) 0 var(--safe-left); }
+  .in-telegram body.theater .stage { padding: var(--tg-safe-area-inset-top, 0px) 0 0; }
   .in-telegram body.theater .unstage { display: none; }
 }
 
