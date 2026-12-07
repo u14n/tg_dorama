@@ -474,6 +474,22 @@ body.theater .unstage:active { opacity: 0.6; }
   .in-telegram body.theater .unstage { display: none; }
 }
 
+/* Настоящий (системный) полный экран: нет ни строки состояния, ни кнопок Telegram, поэтому
+   отступы и кнопка «Свернуть» не нужны — выходят кнопкой «Назад» телефона. */
+.native-fs body.theater .stage { inset: 0 !important; width: 100% !important; height: 100% !important; padding: 0 !important; transform: none !important; }
+.native-fs body.theater .unstage { display: none !important; }
+/* Экран не повернулся сам (автоповорот выключен, а повернуть его программно нельзя) — поворачиваем
+   по датчику сам плеер внутри полного экрана. */
+@media (orientation: portrait) {
+  .native-fs.mobile[data-tilt="left"] body.theater .frame, .native-fs.mobile[data-tilt="right"] body.theater .frame {
+    position: absolute; top: 0; left: 0; flex: none;
+    width: 100vh; width: 100dvh; height: 100vw;
+    transform-origin: 0 0;
+  }
+  .native-fs.mobile[data-tilt="left"] body.theater .frame { transform: translateX(100vw) rotate(90deg); }
+  .native-fs.mobile[data-tilt="right"] body.theater .frame { transform: translateY(100vh) rotate(-90deg); transform: translateY(100dvh) rotate(-90deg); }
+}
+
 /* Скрытая изолированная рамка, в которой работает поиск плеера. */
 .lookup-frame {
   position: fixed; left: -10px; top: -10px;

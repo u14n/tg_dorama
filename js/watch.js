@@ -8,9 +8,10 @@ import { esc, icons, backButton, episodeText, toInt } from './ui.js';
 
 const root = router.root;
 
-// Плеер — сторонняя страница. Ему разрешено всё нужное для показа видео,
-// но не разрешено уводить всё приложение на другой адрес (нет allow-top-navigation).
-const PLAYER_SANDBOX = 'allow-scripts allow-same-origin allow-popups allow-popups-to-escape-sandbox allow-forms allow-presentation allow-orientation-lock';
+// Плеер — сторонняя страница. Ему разрешено всё нужное для показа видео, но не разрешено
+// открывать всплывающие окна (так лезет реклама) и уводить приложение на другой адрес:
+// в списке нет allow-popups и allow-top-navigation.
+const PLAYER_SANDBOX = 'allow-scripts allow-same-origin allow-forms allow-presentation allow-orientation-lock';
 const PLAYER_ALLOW = 'autoplay *; fullscreen *; picture-in-picture *; encrypted-media *';
 
 let player = null;            // { key, frame }
@@ -210,30 +211,52 @@ function trackTilt(on) {
   if (typeof ask === 'function') ask.call(window.DeviceMotionEvent).catch(() => {});
 }
 
+/** Запасной вариант: полноэкранный режим самого Telegram (его кнопки и строка состояния остаются поверх). */
+function telegramFullscreen() {
+  if (theater && tg.canFullscreen && !tg.isFullscreen()) {
+    ownsFullscreen = true;
+    tg.requestFullscreen();
+  }
+}
+
 function setTheater(on) {
   if (theater === on) return;
   theater = on;
   document.body.classList.toggle('theater', on);
   trackTilt(on);
+  const orientation = window.screen && window.screen.orientation;
   if (on) {
     tg.haptic('light');
-    if (tg.canFullscreen) {
-      // В полноэкранном режиме Telegram телефон можно повернуть набок.
-      if (!tg.isFullscreen()) {
-        ownsFullscreen = true;
-        tg.requestFullscreen();
-      }
-    } else if (!tg.inTelegram) {
-      const stage = root.querySelector('#stage');
-      if (stage && stage.requestFullscreen) stage.requestFullscreen().catch(() => {});
+    // Сначала пробуем настоящий полный экран, как у обычного видеоплеера: без строки состояния и кнопок Telegram.
+    const stage = root.querySelector('#stage');
+    if (stage && stage.requestFullscreen && document.fullscreenEnabled) {
+      stage.requestFullscreen({ navigationUI: 'hide' })
+        .then(() => {
+          // Сразу кладём экран набок. Где это запрещено, плеер повернётся сам по датчику.
+          if (theater && orientation && orientation.lock) orientation.lock('landscape').catch(() => {});
+        })
+        .catch(telegramFullscreen);
+    } else {
+      telegramFullscreen();
     }
   } else {
+    if (orientation && orientation.unlock) {
+      try { orientation.unlock(); } catch (e) { /* поворот и не блокировали */ }
+    }
     if (ownsFullscreen) {
       ownsFullscreen = false;
       tg.exitFullscreen();
     }
     if (document.fullscreenElement && document.exitFullscreen) document.exitFullscreen().catch(() => {});
   }
+}
+
+/** Системный полный экран включился или выключился (в том числе кнопкой «Назад» телефона). */
+function onNativeFullscreenChange() {
+  const active = Boolean(document.fullscreenElement);
+  const wasActive = document.documentElement.classList.contains('native-fs');
+  document.documentElement.classList.toggle('native-fs', active);
+  if (wasActive && !active && theater) setTheater(false);
 }
 
 // ---------------------------------------------------------------- экран
@@ -289,9 +312,7 @@ export function init() {
   });
   tg.onFullscreenFailed(() => { ownsFullscreen = false; });   // плеер останется развёрнутым внутри окна
 
-  document.addEventListener('fullscreenchange', () => {
-    if (!document.fullscreenElement && theater && !tg.inTelegram) setTheater(false);
-  });
+  document.addEventListener('fullscreenchange', onNativeFullscreenChange);
   document.addEventListener('keydown', (e) => {
     if (e.key === 'Escape' && theater) setTheater(false);
   });
