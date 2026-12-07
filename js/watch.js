@@ -17,6 +17,7 @@ const PLAYER_ALLOW = 'autoplay *; fullscreen *; picture-in-picture *; encrypted-
 let player = null;            // { key, frame }
 let theater = false;          // плеер развёрнут на весь экран
 let ownsFullscreen = false;   // полноэкранный режим Telegram включили мы сами
+let lockedOrientation = false; // и закрепили экран вертикально
 let translationTimer = null;
 
 /** target — { season, episode }, если на странице сериала выбрали конкретную серию. */
@@ -211,9 +212,19 @@ function trackTilt(on) {
   if (typeof ask === 'function') ask.call(window.DeviceMotionEvent).catch(() => {});
 }
 
-/** Запасной вариант: полноэкранный режим самого Telegram (его кнопки и строка состояния остаются поверх). */
+/**
+ * Полноэкранный режим самого Telegram — там, где настоящий полный экран недоступен (в Telegram на Android
+ * его нет). Кнопки Telegram и строка состояния остаются на экране, и в альбомной ориентации они отнимают
+ * у видео высоту. Поэтому экран закрепляется вертикально, а плеер поворачивается сам, по датчику:
+ * кнопки Telegram оказываются сбоку от видео, а видео занимает всю высоту.
+ */
 function telegramFullscreen() {
-  if (theater && tg.canFullscreen && !tg.isFullscreen()) {
+  if (!theater || !tg.canFullscreen) return;
+  if (window.matchMedia('(orientation: portrait)').matches) {
+    lockedOrientation = true;
+    tg.lockOrientation();
+  }
+  if (!tg.isFullscreen()) {
     ownsFullscreen = true;
     tg.requestFullscreen();
   }
@@ -242,6 +253,10 @@ function setTheater(on) {
   } else {
     if (orientation && orientation.unlock) {
       try { orientation.unlock(); } catch (e) { /* поворот и не блокировали */ }
+    }
+    if (lockedOrientation) {
+      lockedOrientation = false;
+      tg.unlockOrientation();
     }
     if (ownsFullscreen) {
       ownsFullscreen = false;

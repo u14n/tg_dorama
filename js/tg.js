@@ -56,6 +56,9 @@ export function showBack(visible) {
 export function isFullscreen() { return Boolean(inTelegram && W.isFullscreen); }
 export function requestFullscreen() { if (canFullscreen) attempt(() => W.requestFullscreen()); }
 export function exitFullscreen() { if (canFullscreen) attempt(() => W.exitFullscreen()); }
+/** Закрепить экран в текущем положении: телефон можно крутить, а интерфейс Telegram не перевернётся. */
+export function lockOrientation() { if (canFullscreen) attempt(() => W.lockOrientation()); }
+export function unlockOrientation() { if (canFullscreen) attempt(() => W.unlockOrientation()); }
 export function onFullscreenChanged(handler) { fullscreenChanged = handler; }
 export function onFullscreenFailed(handler) { fullscreenFailed = handler; }
 

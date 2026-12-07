@@ -7,8 +7,12 @@
 <meta name="theme-color" content="#0b0b0f">
 <meta name="robots" content="noindex, nofollow">
 <title>Кино</title>
-<!-- Число после ?v= меняется при обновлении оформления, чтобы Telegram не показывал старый файл из своего запаса. -->
-<link rel="stylesheet" href="./styles.css?v=7">
+<!--
+  Номер версии: ?v=9 в этом файле. При каждом обновлении приложения его надо увеличить везде на этой странице
+  (поиск и замена «?v=9»), иначе Telegram до десяти минут показывает старые файлы из своего запаса,
+  причём вперемешку с новыми.
+-->
+<link rel="stylesheet" href="./styles.css?v=9">
 <!-- Официальный скрипт Telegram Mini Apps. Вне Telegram он ничего не делает. -->
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 <script>
@@ -24,10 +28,31 @@
   document.documentElement.classList.toggle('in-telegram', inTelegram);
 })();
 </script>
+<!-- Карта модулей: каждый файл приложения запрашивается с номером версии, сами файлы об этом не знают. -->
+<script type="importmap">
+{
+  "imports": {
+    "./js/browse.js": "./js/browse.js?v=9",
+    "./js/config.js": "./js/config.js?v=9",
+    "./js/detail.js": "./js/detail.js?v=9",
+    "./js/home.js": "./js/home.js?v=9",
+    "./js/kodik.js": "./js/kodik.js?v=9",
+    "./js/mine.js": "./js/mine.js?v=9",
+    "./js/router.js": "./js/router.js?v=9",
+    "./js/search.js": "./js/search.js?v=9",
+    "./js/settings.js": "./js/settings.js?v=9",
+    "./js/store.js": "./js/store.js?v=9",
+    "./js/tg.js": "./js/tg.js?v=9",
+    "./js/tmdb.js": "./js/tmdb.js?v=9",
+    "./js/ui.js": "./js/ui.js?v=9",
+    "./js/watch.js": "./js/watch.js?v=9"
+  }
+}
+</script>
 </head>
 <body>
 <div id="app"></div>
 <noscript>Приложению нужен JavaScript.</noscript>
-<script type="module" src="./js/main.js?v=7"></script>
+<script type="module" src="./js/main.js?v=9"></script>
 </body>
 </html>

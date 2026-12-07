@@ -9,7 +9,7 @@ import * as search from './search.js';
 import * as mine from './mine.js';
 import * as browse from './browse.js';
 import * as detail from './detail.js';
-import * as watch from './watch.js?v=7';   // ?v= — чтобы Telegram взял свежий файл, а не старый из своего запаса
+import * as watch from './watch.js';
 import * as settings from './settings.js';
 
 const BACKGROUND = '#0b0b0f';   // тот же цвет, что --bg в styles.css
