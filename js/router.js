@@ -81,12 +81,42 @@ export function goBack() {
   if (!TABS.has(current.name)) history.back();
 }
 
+/** Адрес сайта без параметров — тот, по которому приложение открывается в обычном браузере. */
+export function siteUrl() {
+  return location.origin + location.pathname;
+}
+
+/** Ссылка, которая открывает сразу страницу сериала или фильма: …/?tv=93405 или …/?movie=496243. */
+export function linkTo(type, id) {
+  return siteUrl() + '?' + encodeURIComponent(type) + '=' + encodeURIComponent(id);
+}
+
+/** Страница, на которую ведёт адрес (см. linkTo), либо null. */
+function linkedRoute() {
+  let query;
+  try { query = new URLSearchParams(location.search); } catch (e) { return null; }
+  for (const type of ['tv', 'movie']) {
+    const id = Number(query.get(type));
+    if (query.has(type) && Number.isInteger(id) && id > 0) return { name: 'detail', params: { type, id } };
+  }
+  return null;
+}
+
 export function start() {
   let saved = null;
   try { saved = JSON.parse(sessionStorage.getItem(ROUTE_KEY)); } catch (e) { /* начнём с главного экрана */ }
+  const linked = linkedRoute();
   // Параметры запуска Telegram (в них данные пользователя) убираем из адреса страницы.
   tg.stripLaunchParams(HOME);
+  // Ссылка на сериал сработает один раз: после этого в адресе её нет, и обновление страницы не возвращает к ней.
+  if (linked) {
+    try { history.replaceState(HOME, '', location.pathname); } catch (e) { /* адрес останется прежним */ }
+  }
   show('home', {});
+  if (linked) {
+    open(linked.name, linked.params);
+    return;
+  }
   // После перезагрузки страницы возвращаем на тот экран, где были.
   if (saved && saved.name && saved.name !== 'home' && screens[saved.name]) {
     if (TABS.has(saved.name)) replace(saved.name);

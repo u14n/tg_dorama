@@ -74,6 +74,7 @@ function render() {
       <p class="facts" id="d-facts" hidden></p>
       <button type="button" class="btn play wide" data-act="play" id="d-play"></button>
       <button type="button" class="btn ghost wide" data-act="fav" id="d-fav"></button>
+      ${tg.inTelegram ? '<button type="button" class="btn ghost wide" data-act="browser">Открыть в браузере</button>' : ''}
       <div id="d-notice" class="notice" role="status" hidden></div>
       <div id="d-body"></div>
       <div id="d-episodes"></div>
@@ -314,6 +315,8 @@ export const screen = {
   actions: {
     play: () => play(),
     fav: toggleFav,
+    // Та же страница в браузере телефона: там у плеера настоящий полный экран.
+    browser: () => { if (view) tg.openLink(router.linkTo(view.type, view.id)); },
     retry() {
       render();
       load();

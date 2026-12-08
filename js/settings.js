@@ -36,6 +36,14 @@ function render() {
         <p class="hint">Свой ключ хранится только у вас: в этом браузере и в облачном хранилище вашего Telegram.</p>
         <p class="hint">Где взять: на themoviedb.org войдите в аккаунт, откройте «Настройки» → «API». Подходит и короткий «API Key», и длинный «API Read Access Token».</p>
       </section>
+      ${tg.inTelegram ? `
+        <section class="panel">
+          <h2>Смотреть в браузере</h2>
+          <p>«Дорама» работает и как обычный сайт. В браузере у плеера настоящий полный экран.</p>
+          <button type="button" class="btn play" data-act="browser">Открыть в браузере</button>
+          <p class="hint">Адрес сайта: <b class="address">${esc(router.siteUrl())}</b>. Его можно отправить в любой чат. Список «Моё» в браузере свой, отдельный от Telegram.</p>
+        </section>
+      ` : ''}
       ${APK_URL ? `
         <section class="panel">
           <h2>Приложение для Android</h2>
@@ -87,6 +95,7 @@ export const screen = {
     if (form.id === 'key-form') save();
   },
   actions: {
+    browser: () => tg.openLink(router.siteUrl()),
     apk(el, e) {
       // В Telegram файл не скачать прямо в окне мини-приложения — открываем ссылку в браузере телефона.
       if (tg.openLink(el.href)) e.preventDefault();
