@@ -12,7 +12,7 @@
 const SITE = 'https://u14n.github.io/tg_dorama/';
 const APK = 'https://github.com/u14n/tg_dorama/releases/latest/download/dorama.apk';
 // Картинка приветствия лежит на сайте. Если её перерисовали, увеличьте число: Telegram запоминает картинку по адресу.
-const BANNER = SITE + 'img/banner.jpg?v=1';
+const BANNER = SITE + 'img/banner.jpg?v=2';
 
 // Подпись под картинкой (разметка HTML, как её понимает Telegram).
 const GREETING = [
@@ -108,7 +108,7 @@ const SETUP_PAGE = `<!doctype html>
   p { margin: 0 0 14px; color: #dcdce2; }
   input { width: 100%; height: 46px; padding: 0 12px; box-sizing: border-box; border: 1px solid #3a3a44; border-radius: 8px; background: #17171c; color: #fff; font: inherit; }
   input:focus-visible, button:focus-visible { outline: 2px solid #e5484d; outline-offset: 2px; }
-  button { margin-top: 12px; height: 46px; padding: 0 22px; border: 0; border-radius: 8px; background: #e5484d; color: #fff; font: inherit; font-weight: 700; cursor: pointer; }
+  button { margin-top: 12px; height: 46px; padding: 0 22px; border: 0; border-radius: 8px; background: #fff; color: #000; font: inherit; font-weight: 700; cursor: pointer; }
   button:disabled { opacity: 0.6; cursor: default; }
   #result { margin: 16px 0 0; padding: 12px 14px; border-radius: 10px; background: #17171c; }
   #steps { margin: 10px 0 0; padding: 0; list-style: none; }
