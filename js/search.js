@@ -28,7 +28,7 @@ function render() {
         <label class="field">
           ${icons.search}
           <input id="q" type="search" enterkeyhint="search" autocomplete="off" autocorrect="off" spellcheck="false" maxlength="300"
-                 placeholder="Название или ссылка" aria-label="Название фильма или ссылка на него">
+                 placeholder="Название дорамы или ссылка" aria-label="Название дорамы или фильма либо ссылка">
           <span class="spinner" id="busy" hidden aria-label="Идёт поиск"></span>
         </label>
       </form>
@@ -83,7 +83,7 @@ function resultsHtml() {
   let body;
   if (r.loading) body = '<p class="feed-wait"><span class="spinner" aria-label="Идёт поиск"></span></p>';
   else if (r.error) body = `<p class="empty">${esc(r.error)}</p>`;
-  else if (!r.items.length) body = '<p class="empty">В каталоге такого названия нет.</p>';
+  else if (!r.items.length) body = '<p class="empty">Среди азиатских сериалов и фильмов такого названия нет.</p>';
   else body = `<div class="grid">${r.items.map((entry) => cardHtml(entry, { withType: true })).join('')}</div>`;
   const direct = r.loading ? '' : `
     <button type="button" class="btn ghost wide" data-act="direct">Искать сразу в плеере</button>

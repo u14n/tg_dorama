@@ -42,7 +42,15 @@ const minVotes = (type, sort, country) => (MIN_VOTES[type][sort] || {})[country]
 
 // Корейское, китайское, японское или тайское письмо: такое название русскоязычный зритель не прочтёт.
 const ASIAN_SCRIPT = /[฀-๿ᄀ-ᇿ぀-ヿ㄰-㆏㐀-䶿一-鿿가-힯]/;
-const ASIAN_LANGUAGES = new Set(['ko', 'zh', 'cn', 'ja', 'th']);   // языки оригинала дорам
+// Приложение показывает только азиатские сериалы и фильмы — Восточная и Юго-Восточная Азия.
+// Тайтл считается азиатским по языку оригинала или по стране производства.
+const ASIAN_LANGUAGES = new Set(['ko', 'zh', 'cn', 'ja', 'th', 'vi', 'tl', 'id', 'ms']);
+const ASIAN_COUNTRIES = new Set(['KR', 'CN', 'TW', 'HK', 'MO', 'JP', 'TH', 'VN', 'PH', 'ID', 'MY', 'SG']);
+
+function isAsian(raw) {
+  return ASIAN_LANGUAGES.has(raw.original_language)
+    || (Array.isArray(raw.origin_country) && raw.origin_country.some((country) => ASIAN_COUNTRIES.has(country)));
+}
 
 /** Название можно прочитать: в нём есть буквы или цифры и нет иероглифов, хангыля, тайского письма. */
 export function isReadable(title) {
@@ -200,6 +208,7 @@ function brief(raw, forcedType, englishTitle = '') {
     title,
     originalTitle: original,
     lang: raw.original_language || '',
+    asian: isAsian(raw),
     year: Number(date.slice(0, 4)) || null,
     poster: raw.poster_path || null,
     backdrop: raw.backdrop_path || null,   // широкий кадр — для баннера и шапки страницы
@@ -262,20 +271,21 @@ export function discover({ type, country, sort, page: pageNumber }) {
 }
 
 /**
- * Поиск по названию — сериалы и фильмы вместе, первые две страницы выдачи TMDB.
- * Дорамы идут первыми: сначала азиатские тайтлы, остальное следом; порядок TMDB внутри групп сохраняется.
+ * Поиск по названию — сериалы и фильмы вместе, только азиатские; порядок выдачи TMDB сохраняется.
+ * Просматриваются первые три страницы выдачи: на первой азиатских тайтлов может и не оказаться.
  */
 export async function search(query) {
   const params = { query, include_adult: 'false' };
   const first = await listPage('/search/multi', { ...params, page: 1 });
-  const second = first.pages > 1 ? await listPage('/search/multi', { ...params, page: 2 }).catch(() => null) : null;
+  const more = await Promise.all([2, 3]
+    .filter((number) => number <= first.pages)
+    .map((number) => listPage('/search/multi', { ...params, page: number }).catch(() => null)));
   const seen = new Set();
-  const items = [...first.items, ...(second ? second.items : [])].filter((entry) => {
+  const items = [first, ...more].flatMap((page) => (page ? page.items : [])).filter((entry) => {
     const id = entry.type + '-' + entry.id;
-    return seen.has(id) ? false : seen.add(id);
+    return entry.asian && !seen.has(id) && Boolean(seen.add(id));
   });
-  const asian = (entry) => ASIAN_LANGUAGES.has(entry.lang);
-  return { items: [...items.filter(asian), ...items.filter((entry) => !asian(entry))] };
+  return { items };
 }
 
 /** То, что уже известно о сериале из каталога (без запроса). */
@@ -289,16 +299,15 @@ export async function details(type, id) {
   const tv = type === 'tv';
   const english = (((raw.translations || {}).translations || []).find((t) => t.iso_639_1 === 'en') || {}).data || {};
   const englishTitle = (tv ? english.name : english.title) || '';
-  // Похожие: сначала на том же языке, потом остальные азиатские. Если таких набралось достаточно,
-  // прочее (TMDB любит подмешивать западные сериалы) не показываем. Названия — только читаемые:
-  // запасного английского в этом ответе нет.
+  // Похожие: только азиатские (TMDB любит подмешивать западные сериалы) — сначала на том же языке,
+  // потом остальные. Названия — только читаемые: запасного английского в этом ответе нет.
   const recommended = ((raw.recommendations || {}).results || [])
     .map((r) => brief(r, r.media_type || type))
-    .filter((entry) => entry && isReadable(entry.title));
-  const sameLanguage = recommended.filter((entry) => entry.lang === raw.original_language);
-  const otherAsian = recommended.filter((entry) => entry.lang !== raw.original_language && ASIAN_LANGUAGES.has(entry.lang));
-  const close = [...sameLanguage, ...otherAsian];
-  const similar = (close.length >= 6 ? close : [...close, ...recommended.filter((entry) => !close.includes(entry))]).slice(0, 9);
+    .filter((entry) => entry && entry.asian && isReadable(entry.title));
+  const similar = [
+    ...recommended.filter((entry) => entry.lang === raw.original_language),
+    ...recommended.filter((entry) => entry.lang !== raw.original_language),
+  ].slice(0, 9);
   return {
     ...brief(raw, type, englishTitle),
     englishTitle,

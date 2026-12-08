@@ -175,7 +175,7 @@ function render() {
   root.innerHTML = `
     <main class="home">
       <header class="topbar">
-        <span class="brand">КИНО</span>
+        <span class="brand">ДОРАМА</span>
         <button type="button" class="icon-btn" data-act="settings" aria-label="Настройки">${icons.gear}</button>
       </header>
       ${catalog ? `
@@ -185,7 +185,7 @@ function render() {
         </div>
       ` : `
         <section class="welcome">
-          <h1>Дорамы и кино</h1>
+          <h1>Дорамы и фильмы Азии</h1>
           <p>Добавьте ключ TMDB — и здесь появится каталог с постерами: топ Кореи, новинки, дорамы Китая, Японии, Таиланда и Тайваня.</p>
           <button type="button" class="btn play" data-act="settings">Добавить ключ TMDB</button>
           <p class="hint">Без ключа тоже можно смотреть: откройте «Поиск» и введите точное название или ссылку на фильм.</p>

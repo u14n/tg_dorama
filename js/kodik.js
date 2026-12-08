@@ -13,8 +13,9 @@ const QUERY_FIELDS = ['title', 'year', 'types', 'kinopoiskID', 'imdbID', 'shikim
 
 /** Типы материалов Kodik: чтобы сериал не перепутать с одноимённым фильмом. */
 export const KODIK_TYPES = {
-  tv: 'foreign-serial,russian-serial,anime-serial,cartoon-serial,documentary-serial,multi-part-film',
-  movie: 'foreign-movie,russian-movie,anime,foreign-cartoon,russian-cartoon,soviet-cartoon',
+  // Без русских и советских типов: в каталоге только азиатское, а одноимённое русское дало бы ложное совпадение.
+  tv: 'foreign-serial,anime-serial,cartoon-serial,multi-part-film',
+  movie: 'foreign-movie,anime,foreign-cartoon',
 };
 
 const HELPER_HTML = `<!doctype html><meta charset="utf-8"><script>

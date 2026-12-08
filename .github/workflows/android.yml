@@ -1,4 +1,4 @@
-# Собирает приложение для Android (папка android/) и кладёт готовый файл kino.apk в раздел Releases.
+# Собирает приложение для Android (папка android/) и кладёт готовый файл dorama.apk в раздел Releases.
 # Запускается сам, когда меняется папка android/ или этот файл; вручную — кнопкой «Run workflow» на вкладке Actions.
 name: Android APK
 
@@ -39,22 +39,25 @@ jobs:
         run: gradle --no-daemon assembleRelease -PversionCode=${{ github.run_number }}
 
       - name: Collect
-        run: cp android/app/build/outputs/apk/release/app-release.apk kino.apk
+        run: cp android/app/build/outputs/apk/release/app-release.apk dorama.apk
 
       - uses: actions/upload-artifact@v4
         with:
-          name: kino-apk
-          path: kino.apk
+          name: dorama-apk
+          path: dorama.apk
 
       - name: Publish
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
         run: |
-          notes="Приложение «Кино» для Android, сборка 1.${{ github.run_number }}. Скачайте kino.apk на телефон и откройте его."
+          title="Дорама для Android"
+          notes="Приложение «Дорама» для Android, сборка 1.${{ github.run_number }}. Скачайте dorama.apk на телефон и откройте его."
           if gh release view apk >/dev/null 2>&1; then
-            gh release upload apk kino.apk --clobber
-            gh release edit apk --notes "$notes"
+            gh release upload apk dorama.apk --clobber
+            gh release edit apk --title "$title" --notes "$notes"
+            # Файл прежнего названия, если остался от старой сборки.
+            gh release delete-asset apk kino.apk --yes >/dev/null 2>&1 || true
           else
-            gh release create apk kino.apk --title "Кино для Android" --notes "$notes"
+            gh release create apk dorama.apk --title "$title" --notes "$notes"
           fi
