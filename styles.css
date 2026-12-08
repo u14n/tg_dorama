@@ -66,6 +66,7 @@ h1, h2 { margin: 0; }
   font-weight: 700; white-space: nowrap;
   transition: opacity 0.15s, transform 0.1s;
 }
+a.btn { text-decoration: none; }
 .btn.play { background: #fff; color: #000; }
 .btn.ghost { background: rgba(120, 120, 130, 0.42); }
 .btn.wide { display: flex; width: 100%; margin-top: 10px; white-space: normal; }

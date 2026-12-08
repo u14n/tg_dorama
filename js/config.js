@@ -3,3 +3,7 @@
 // выпустите новый на themoviedb.org («Настройки» → «API») и замените значение здесь.
 // Пустая строка — приложение будет просить ключ в настройках.
 export const TMDB_KEY = 'd6d8c9a7a574f126e45c268432030f28';
+
+// Свежая сборка приложения для Android: её выкладывает GitHub Actions (.github/workflows/android.yml).
+// Пустая строка — кнопки «Скачать» в настройках не будет.
+export const APK_URL = 'https://github.com/u14n/tg_dorama/releases/latest/download/dorama.apk';

@@ -59,6 +59,13 @@ export function exitFullscreen() { if (canFullscreen) attempt(() => W.exitFullsc
 export function onFullscreenChanged(handler) { fullscreenChanged = handler; }
 export function onFullscreenFailed(handler) { fullscreenFailed = handler; }
 
+// ---- внешняя ссылка ----
+/** Открывает адрес в браузере телефона. Возвращает false вне Telegram: там ссылка сработает сама. */
+export function openLink(url) {
+  if (!inTelegram) return false;
+  return attempt(() => { W.openLink(url); return true; }) === true;
+}
+
 // ---- отклик вибрацией ----
 export function haptic(kind = 'light') {
   if (!atLeast('6.1')) return;
