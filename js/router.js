@@ -18,6 +18,7 @@ const ROUTE_KEY = 'kino.route';
 const TABS = new Set(['home', 'search', 'mine']);
 const HOME = { name: 'home', params: {} };
 const screens = {};
+const changeListeners = new Set();
 let current = HOME;
 let shown = false;
 
@@ -43,6 +44,12 @@ function show(name, params) {
   }
   try { sessionStorage.setItem(ROUTE_KEY, JSON.stringify(current)); } catch (e) { /* не страшно */ }
   tg.showBack(!TABS.has(current.name));
+  for (const fn of changeListeners) fn(current.name);
+}
+
+/** Сообщать о каждой смене экрана (верхнему меню на компьютере — чтобы подсветить текущий раздел). */
+export function onChange(fn) {
+  changeListeners.add(fn);
 }
 
 /** Открыть экран поверх текущего. */

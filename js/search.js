@@ -196,6 +196,10 @@ export const screen = {
     render();
     const y = view.scroll;
     requestAnimationFrame(() => window.scrollTo(0, y));
+    // На компьютере можно сразу печатать; на телефоне поле не трогаем, чтобы не выскакивала клавиатура.
+    if (!document.documentElement.classList.contains('mobile') && window.matchMedia('(min-width: 900px)').matches) {
+      root.querySelector('#q').focus({ preventScroll: true });
+    }
   },
   leave() {
     view.scroll = window.scrollY;

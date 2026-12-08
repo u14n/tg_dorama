@@ -11,6 +11,7 @@ import * as browse from './browse.js';
 import * as detail from './detail.js';
 import * as watch from './watch.js';
 import * as settings from './settings.js';
+import * as desktop from './desktop.js';
 
 const BACKGROUND = '#0b0b0f';   // тот же цвет, что --bg в styles.css
 
@@ -26,7 +27,7 @@ router.register('browse', browse.screen);
 router.register('detail', detail.screen);
 router.register('watch', watch.screen);
 router.register('settings', settings.screen);
-for (const part of [home, search, mine, browse, detail, watch]) part.init();
+for (const part of [home, search, mine, browse, detail, watch, desktop]) part.init();
 
 router.start();
 
