@@ -1,0 +1,6 @@
+# Настройки облачной функции Cloudflare Workers для бота (см. worker.js).
+# Нужны, если функцию подключают к этому репозиторию: тогда Cloudflare сам обновляет её при каждом изменении папки bot.
+name = "dorama-bot"
+main = "worker.js"
+compatibility_date = "2025-01-01"
+workers_dev = true
