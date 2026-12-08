@@ -1,0 +1,52 @@
+plugins {
+    id 'com.android.application'
+}
+
+// Номер сборки приходит из GitHub Actions (-PversionCode=...). Каждая новая сборка ставится поверх старой.
+def buildNumber = (project.findProperty('versionCode') ?: '1').toString().toInteger()
+
+android {
+    namespace 'io.github.u14n.kino'
+    compileSdk 35
+
+    defaultConfig {
+        applicationId 'io.github.u14n.kino'
+        minSdk 26
+        // 34, а не новее: с 35 Android сам растягивает окно под строку состояния, и страницу пришлось бы отодвигать вручную.
+        targetSdk 34
+        versionCode buildNumber
+        versionName "1.${buildNumber}"
+    }
+
+    signingConfigs {
+        // Ключ подписи лежит в репозитории (android/kino.p12), чтобы у всех сборок была одна подпись
+        // и новая версия ставилась поверх старой без удаления. Приложение личное, в магазины не выкладывается.
+        shared {
+            storeFile file('../kino.p12')
+            storeType 'pkcs12'
+            storePassword 'kino-app'
+            keyAlias 'kino'
+            keyPassword 'kino-app'
+        }
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled false
+            signingConfig signingConfigs.shared
+        }
+        debug {
+            signingConfig signingConfigs.shared
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+
+    lint {
+        checkReleaseBuilds false
+        abortOnError false
+    }
+}

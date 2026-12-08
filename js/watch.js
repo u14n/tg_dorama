@@ -19,6 +19,20 @@ let theater = false;          // плеер развёрнут на весь э�
 let ownsFullscreen = false;   // полноэкранный режим Telegram включили мы сами
 let translationTimer = null;
 
+// Приложение для Android (папка android/) открывает эту же страницу и даёт ей объект window.KinoApp.
+const shell = window.KinoApp || null;
+
+/** Пока идёт видео, экран телефона не должен гаснуть. Управлять этим умеет только приложение для Android. */
+function keepAwake(on) {
+  if (!shell || typeof shell.keepScreenOn !== 'function') return;
+  try { shell.keepScreenOn(Boolean(on)); } catch (e) { /* приложение этого не умеет */ }
+}
+
+function pausePlayer() {
+  const target = player && player.frame.contentWindow;
+  if (target) target.postMessage({ key: 'kodik_player_api', value: { method: 'pause' } }, '*');
+}
+
 /** target — { season, episode }, если на странице сериала выбрали конкретную серию. */
 function render(item, target) {
   root.innerHTML = `
@@ -165,10 +179,16 @@ function onPlayerMessage(ev) {
     case 'time_update':
       if (msg.value >= 0) store.put(item.key, { time: Number(msg.value) }, { lazy: true, touch: true });
       break;
+    case 'play':
+    case 'video_started':
+      keepAwake(true);
+      break;
     case 'pause':
+      keepAwake(false);
       store.flush();
       break;
     case 'video_ended':
+      keepAwake(false);
       if (item.duration) store.put(item.key, { time: item.duration }, { lazy: true, touch: true });
       store.flush();
       break;
@@ -276,8 +296,9 @@ export const screen = {
   },
   leave() {
     setTheater(false);
+    keepAwake(false);
     clearTimeout(translationTimer);
-    player = null;          // рамку плеера уберёт следующий экран — вместе с ней остановится видео
+    player = null;         // рамку плеера уберёт следующий экран — вместе с ней остановится видео
     store.flush();
   },
   back() {
@@ -322,5 +343,10 @@ export function init() {
     if (e.key === 'Escape' && theater) setTheater(false);
   });
   window.addEventListener('pagehide', () => store.flush());
-  document.addEventListener('visibilitychange', () => { if (document.hidden) store.flush(); });
+  document.addEventListener('visibilitychange', () => {
+    if (!document.hidden) return;
+    // Приложение для Android свернули: без паузы звук шёл бы дальше. В браузере и в Telegram ничего не меняем.
+    if (shell) pausePlayer();
+    store.flush();
+  });
 }

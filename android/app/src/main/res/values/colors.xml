@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Те же цвета, что в styles.css сайта. -->
+    <color name="bg">#0B0B0F</color>
+    <color name="brand">#E5484D</color>
+    <color name="icon_bg">#17171E</color>
+</resources>

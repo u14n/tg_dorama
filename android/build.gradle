@@ -1,0 +1,4 @@
+// Версия сборочного плагина Android. Ей нужен Gradle не старше 8.9 — он задан в .github/workflows/android.yml.
+plugins {
+    id 'com.android.application' version '8.7.3' apply false
+}
