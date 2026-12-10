@@ -10,6 +10,12 @@
 <!-- Значок вкладки и подпись, с которой ссылка на сайт показывается в чатах. -->
 <link rel="icon" type="image/svg+xml" href="./icon.svg">
 <link rel="apple-touch-icon" href="./img/icon-180.png">
+<!-- По этому файлу браузер ставит сайт на главный экран как приложение. -->
+<link rel="manifest" href="./manifest.webmanifest">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Дорама">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://u14n.github.io/tg_dorama/">
 <meta property="og:image" content="https://u14n.github.io/tg_dorama/img/banner.jpg?v=2">
@@ -21,11 +27,11 @@
 <meta property="og:title" content="Дорама — дорамы и фильмы Азии">
 <meta property="og:description" content="Корейские, китайские, японские и тайские сериалы и фильмы: каталог, поиск, серии, продолжение просмотра.">
 <!--
-  Номер версии: ?v=15 в этом файле. При каждом обновлении приложения его надо увеличить везде на этой странице
-  (поиск и замена «?v=15»), иначе Telegram до десяти минут показывает старые файлы из своего запаса,
+  Номер версии: ?v=16 в этом файле. При каждом обновлении приложения его надо увеличить везде на этой странице
+  (поиск и замена «?v=16»), иначе Telegram до десяти минут показывает старые файлы из своего запаса,
   причём вперемешку с новыми.
 -->
-<link rel="stylesheet" href="./styles.css?v=15">
+<link rel="stylesheet" href="./styles.css?v=16">
 <!-- Официальный скрипт Telegram Mini Apps. Вне Telegram он ничего не делает. -->
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 <script>
@@ -45,21 +51,22 @@
 <script type="importmap">
 {
   "imports": {
-    "./js/browse.js": "./js/browse.js?v=15",
-    "./js/config.js": "./js/config.js?v=15",
-    "./js/desktop.js": "./js/desktop.js?v=15",
-    "./js/detail.js": "./js/detail.js?v=15",
-    "./js/home.js": "./js/home.js?v=15",
-    "./js/kodik.js": "./js/kodik.js?v=15",
-    "./js/mine.js": "./js/mine.js?v=15",
-    "./js/router.js": "./js/router.js?v=15",
-    "./js/search.js": "./js/search.js?v=15",
-    "./js/settings.js": "./js/settings.js?v=15",
-    "./js/store.js": "./js/store.js?v=15",
-    "./js/tg.js": "./js/tg.js?v=15",
-    "./js/tmdb.js": "./js/tmdb.js?v=15",
-    "./js/ui.js": "./js/ui.js?v=15",
-    "./js/watch.js": "./js/watch.js?v=15"
+    "./js/browse.js": "./js/browse.js?v=16",
+    "./js/config.js": "./js/config.js?v=16",
+    "./js/desktop.js": "./js/desktop.js?v=16",
+    "./js/detail.js": "./js/detail.js?v=16",
+    "./js/home.js": "./js/home.js?v=16",
+    "./js/install.js": "./js/install.js?v=16",
+    "./js/kodik.js": "./js/kodik.js?v=16",
+    "./js/mine.js": "./js/mine.js?v=16",
+    "./js/router.js": "./js/router.js?v=16",
+    "./js/search.js": "./js/search.js?v=16",
+    "./js/settings.js": "./js/settings.js?v=16",
+    "./js/store.js": "./js/store.js?v=16",
+    "./js/tg.js": "./js/tg.js?v=16",
+    "./js/tmdb.js": "./js/tmdb.js?v=16",
+    "./js/ui.js": "./js/ui.js?v=16",
+    "./js/watch.js": "./js/watch.js?v=16"
   }
 }
 </script>
@@ -67,6 +74,6 @@
 <body>
 <div id="app"></div>
 <noscript>Приложению нужен JavaScript.</noscript>
-<script type="module" src="./js/main.js?v=15"></script>
+<script type="module" src="./js/main.js?v=16"></script>
 </body>
 </html>

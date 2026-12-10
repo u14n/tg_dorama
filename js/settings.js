@@ -1,8 +1,9 @@
-// Настройки: ключ TMDB для каталога и ссылка на приложение для Android.
+// Настройки: ключ TMDB для каталога, ярлык на главном экране и ссылка на приложение для Android.
 
 import * as tg from './tg.js';
 import * as tmdb from './tmdb.js';
 import * as router from './router.js';
+import * as install from './install.js';
 import { esc, backButton } from './ui.js';
 import { APK_URL } from './config.js';
 
@@ -10,6 +11,39 @@ const root = router.root;
 const IN_APP = Boolean(window.KinoApp);   // страница открыта в приложении для Android
 let busy = false;
 let notice = '';
+
+/** Блок «На главный экран»: что именно в нём — зависит от того, где открыта страница (см. install.js). */
+function homePanel() {
+  const phone = document.documentElement.classList.contains('mobile');
+  const body = {
+    tg: `
+      <p>Значок «Дорама» на главном экране телефона: открывает приложение сразу, без поиска бота. Список «Моё» остаётся тем же.</p>
+      <button type="button" class="btn play" data-act="home">Добавить на главный экран</button>`,
+    'tg-added': '<p class="saved">Значок «Дорама» уже стоит на главном экране телефона.</p>',
+    'tg-none': '<p>Telegram на этом устройстве значки не ставит. Откройте «Дораму» в браузере — кнопка ниже — и добавьте на главный экран оттуда.</p>',
+    offer: `
+      <p>«Дорама» ставится как приложение: свой значок и отдельное окно без адресной строки. Список «Моё» остаётся тем же.</p>
+      <button type="button" class="btn play" data-act="home">${phone ? 'Добавить на главный экран' : 'Установить'}</button>`,
+    apple: `
+      <p>«Дорама» ставится на экран «Домой» как приложение: свой значок и окно без адресной строки.</p>
+      <ol class="steps">
+        <li>Нажмите «Поделиться» — квадрат со стрелкой вверх.</li>
+        <li>Выберите «На экран „Домой“».</li>
+        <li>Нажмите «Добавить».</li>
+      </ol>`,
+    manual: phone
+      ? '<p>Откройте меню браузера (три точки) и выберите «Добавить на главный экран» или «Установить приложение».</p>'
+      : '<p>В Chrome или Edge нажмите значок установки в адресной строке или откройте меню браузера и выберите «Установить „Дорама“».</p>',
+    installed: '<p class="saved">«Дорама» уже установлена: вы открыли её со своего значка.</p>',
+    fresh: `<p class="saved">Готово: значок «Дорама» появился ${phone ? 'на главном экране' : 'среди приложений компьютера'}.</p>`,
+  }[install.mode()];
+  if (!body) return '';
+  return `
+    <section class="panel">
+      <h2>${phone || tg.inTelegram ? 'На главный экран' : 'Установить как приложение'}</h2>
+      ${body}
+    </section>`;
+}
 
 function render() {
   const own = tmdb.hasOwnKey();
@@ -36,6 +70,7 @@ function render() {
         <p class="hint">Свой ключ хранится только у вас: в этом браузере и в облачном хранилище вашего Telegram.</p>
         <p class="hint">Где взять: на themoviedb.org войдите в аккаунт, откройте «Настройки» → «API». Подходит и короткий «API Key», и длинный «API Read Access Token».</p>
       </section>
+      ${homePanel()}
       ${tg.inTelegram ? `
         <section class="panel">
           <h2>Смотреть в браузере</h2>
@@ -85,6 +120,18 @@ async function save() {
   if (again) again.value = value;   // ключ не подошёл — оставляем в поле, чтобы можно было поправить
 }
 
+// Браузер разрешил установку или значок поставлен — обновляем блок, не теряя набранный ключ.
+install.onChange(() => {
+  if (router.currentScreen() !== 'settings' || busy) return;
+  const field = root.querySelector('#key');
+  const typed = field ? field.value : '';
+  const focused = field && document.activeElement === field;
+  render();
+  const again = root.querySelector('#key');
+  if (again && typed) again.value = typed;
+  if (again && focused) again.focus();
+});
+
 export const screen = {
   enter() {
     notice = '';
@@ -95,6 +142,7 @@ export const screen = {
     if (form.id === 'key-form') save();
   },
   actions: {
+    home: () => install.add(),
     browser: () => tg.openLink(router.siteUrl()),
     apk(el, e) {
       // В Telegram файл не скачать прямо в окне мини-приложения — открываем ссылку в браузере телефона.

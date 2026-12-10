@@ -66,6 +66,18 @@ export function openLink(url) {
   return attempt(() => { W.openLink(url); return true; }) === true;
 }
 
+// ---- ярлык на главном экране телефона (с версии 8.0) ----
+export const canAddToHome = atLeast('8.0');
+/** Спрашивает у Telegram, стоит ли ярлык. handler получит added, missed, unknown или unsupported. */
+export function homeScreenStatus(handler) {
+  if (canAddToHome) attempt(() => W.checkHomeScreenStatus((status) => handler(String(status || 'unknown'))));
+}
+/** Telegram покажет своё окно «Добавить на главный экран». */
+export function addToHomeScreen() { if (canAddToHome) attempt(() => W.addToHomeScreen()); }
+export function onHomeScreenAdded(handler) {
+  if (canAddToHome) attempt(() => W.onEvent('homeScreenAdded', () => handler()));
+}
+
 // ---- отклик вибрацией ----
 export function haptic(kind = 'light') {
   if (!atLeast('6.1')) return;

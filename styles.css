@@ -152,6 +152,8 @@ a.btn { text-decoration: none; }
 .panel p { margin: 0 0 12px; font-size: 14px; line-height: 1.45; color: #dcdce2; }
 .panel .hint { margin: 12px 0 0; font-size: 13px; color: var(--muted); }
 .panel .notice { margin: 10px 0 0; }
+.panel p:last-child, .panel .steps:last-child { margin-bottom: 0; }
+.panel .steps { margin: 0 0 12px; padding-left: 22px; font-size: 14px; line-height: 1.6; color: #dcdce2; }
 .panel .address { color: #fff; font-weight: 600; overflow-wrap: anywhere; user-select: all; -webkit-user-select: all; }
 
 .empty {
